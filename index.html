@@ -240,6 +240,7 @@
       else if (q.tipo==='centro') { if (regionDe(v)) { $('i_centro').value = v; $('i_centro').dispatchEvent(new Event('change')); } }
       else { $('i_'+k).value = v; R[k] = v; }
       listo(k); };
+    const nom = $('i_nombre'); nom.readOnly = !!r.oficial; nom.style.background = r.oficial ? '#EEF2FA' : '';
     pon('nombre', r.nombre); pon('smf', r.smf); pon('puesto', r.puesto); pon('centro', r.centro); pon('brigada', r.brigada);
     return true;
   }
@@ -250,8 +251,10 @@
     tBus = setTimeout(() => {
       api('buscarTrabajador', [cod]).then(r => {
         if (($('i_codigo').value||'').trim() !== cod) return;
-        if (aplicarTrab(r)) { $('codInfo').style.color='var(--verde)'; $('codInfo').textContent='✓ Datos cargados de tu último ASST. Revísalos.'; LS.set('asst_trab', {cod, r}); }
-        else { $('codInfo').style.color='#B06A00'; $('codInfo').textContent='Código nuevo: llena tus datos (la próxima vez se llenarán solos).'; }
+        if (aplicarTrab(r)) { $('codInfo').style.color='var(--verde)';
+          $('codInfo').textContent = r.historial ? '✓ '+r.nombre+'. Datos cargados de tu último ASST, revísalos.' : '✓ '+r.nombre+'. Llena los demás datos (la próxima vez se llenarán solos).';
+          LS.set('asst_trab', {cod, r}); }
+        else { const n=$('i_nombre'); n.readOnly=false; n.style.background=''; $('codInfo').style.color='#B06A00'; $('codInfo').textContent='Código no encontrado en el listado: revisa el número o llena tus datos.'; }
       }).catch(() => {
         const m = LS.get('asst_trab', {}); if (m.cod === cod && aplicarTrab(m.r)) { $('codInfo').textContent='Sin señal: datos guardados en el teléfono.'; return; }
         $('codInfo').textContent='Sin señal: llena tus datos.';
